@@ -42,7 +42,8 @@
         }
       ],
       "expo-sharing",
-      "expo-web-browser"
+      "expo-web-browser",
+      "./plugins/withNasCertificates"
     ],
     "experiments": {
       "typedRoutes": false
