@@ -71,7 +71,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # Il runner ubuntu ha gia' l'Android SDK (ANDROID_HOME): setup-android falliva
+      # cercando di installare il vecchio pacchetto 'tools'.
       - run: npm ci
       - name: Genera progetto nativo
         env:
