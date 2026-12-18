@@ -18,10 +18,23 @@ import { font, radius, spacing, useTheme } from "@/ui/theme";
 
 /** Preset di server WebDAV comuni: nessuna registrazione sviluppatore richiesta. */
 const WEBDAV_PRESETS = [
+  // NAS di casa: va indicata anche la cartella condivisa (la radice WebDAV di
+  // Synology/QNAP elenca le cartelle condivise e non vi si può creare /SplitFree).
+  { label: "NAS Synology", url: "https://<tuo-nas>.synology.me:5006/home" },
+  { label: "NAS QNAP", url: "https://<tuo-nas>.myqnapcloud.com:8081/home" },
   { label: "pCloud", url: "https://ewebdav.pcloud.com" },
   { label: "Koofr", url: "https://app.koofr.net/dav" },
   { label: "Nextcloud", url: "" },
 ];
+
+/** Avviso sull'URL WebDAV: Android blocca http:// in chiaro e i segnaposto vanno sostituiti. */
+function webdavUrlWarning(url: string): string | null {
+  const u = url.trim();
+  if (!u) return null;
+  if (/<[^>]+>/.test(u)) return "Sostituisci <tuo-nas> con l'indirizzo del tuo NAS.";
+  if (/^http:\/\//i.test(u)) return "Serve https:// (Android blocca le connessioni in chiaro). Sul NAS attiva HTTPS per WebDAV, es. porta 5006 su Synology.";
+  return null;
+}
 
 /**
  * Onboarding obbligatorio: "i tuoi dati nel tuo cloud".
@@ -51,6 +64,11 @@ export default function OnboardingScreen() {
       username: webdavUser.trim(),
       password: webdavPassword,
     };
+    const warning = webdavUrlWarning(cfg.url);
+    if (warning) {
+      setError(warning);
+      return;
+    }
     setBusy("webdav");
     try {
       const test = await webdavTestConnection(cfg);
@@ -161,7 +179,7 @@ export default function OnboardingScreen() {
             {error ? <Text style={[styles.errorText, { color: t.negative }]}>{error}</Text> : null}
 
             <Button
-              title={busy === "webdav" ? "Connessione al server…" : "Continua con pCloud / WebDAV (consigliato)"}
+              title={busy === "webdav" ? "Connessione al server…" : "Continua con NAS / WebDAV (consigliato)"}
               icon="server-outline"
               size="lg"
               fullWidth
@@ -197,7 +215,10 @@ export default function OnboardingScreen() {
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="url"
-                  hint="Per Nextcloud: https://<server>/remote.php/dav/files/<utente>"
+                  hint={
+                    webdavUrlWarning(webdavUrl) ??
+                    "NAS: attiva il server WebDAV (Synology: pacchetto WebDAV Server, HTTPS 5006) e indica la cartella condivisa. Nextcloud: https://<server>/remote.php/dav/files/<utente>"
+                  }
                 />
                 <TextField
                   label="Email / username"
@@ -215,7 +236,7 @@ export default function OnboardingScreen() {
                   autoCapitalize="none"
                   autoCorrect={false}
                   secureTextEntry
-                  hint="Consigliata una app-password dedicata (pCloud, Koofr e Nextcloud la offrono)."
+                  hint="Sul NAS crea un utente dedicato a SplitFree; su pCloud/Koofr/Nextcloud usa una app-password."
                 />
                 <Button
                   title="Connetti e verifica"

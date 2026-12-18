@@ -34,7 +34,10 @@ import {
   Segmented,
   SelectField,
   TextField,
+  checkForUpdateNow,
+  openUpdate,
 } from "@/ui/components";
+import type { UpdateInfo } from "@/update/updateCheck";
 import { CloudStorageConnectModal } from "@/ui/components/CloudStorageConnectModal";
 import { confirm, notify } from "@/ui/dialogs";
 import { font, radius, spacing, useTheme } from "@/ui/theme";
@@ -56,6 +59,20 @@ export default function SettingsScreen() {
 
   const [name, setName] = useState(settings.ownerName || data.people.find((p) => p.isSelf)?.name || "");
   const [busy, setBusy] = useState(false);
+  const [updateUrl, setUpdateUrl] = useState(settings.updateManifestUrl ?? "");
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const [updateResult, setUpdateResult] = useState<{ info: UpdateInfo | null; checked: boolean }>({ info: null, checked: false });
+
+  const onCheckUpdate = async () => {
+    const url = updateUrl.trim();
+    if (url !== (settings.updateManifestUrl ?? "")) updateSettings({ updateManifestUrl: url });
+    setUpdateBusy(true);
+    try {
+      setUpdateResult({ info: await checkForUpdateNow(url), checked: true });
+    } finally {
+      setUpdateBusy(false);
+    }
+  };
   const [cloudStorageBusy, setCloudStorageBusy] = useState<string | null>(null);
   const [storageModalService, setStorageModalService] = useState<"oneDrive" | "googleDrive" | null>(null);
 
@@ -492,7 +509,7 @@ export default function SettingsScreen() {
       <SectionHeader title="Cloud WebDAV (consigliato)" />
       <Card>
         <Text style={{ color: t.textMuted, fontSize: font.small, lineHeight: 20, marginBottom: spacing.md }}>
-          pCloud, Koofr, Nextcloud o qualsiasi server WebDAV: basta username e password, nessuna registrazione
+          Il tuo NAS (Synology, QNAP), pCloud, Koofr, Nextcloud o qualsiasi server WebDAV: basta username e password, nessuna registrazione
           sviluppatore. I tuoi dati e i gruppi condivisi vivono in file JSON sul tuo server.
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: spacing.sm }}>
@@ -526,7 +543,7 @@ export default function SettingsScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
-          hint="Preset: pCloud https://ewebdav.pcloud.com · Koofr https://app.koofr.net/dav · Nextcloud https://<server>/remote.php/dav/files/<utente>"
+          hint="NAS Synology https://<nas>:5006/home · QNAP https://<nas>:8081/home · pCloud https://ewebdav.pcloud.com · Koofr https://app.koofr.net/dav · Nextcloud https://<server>/remote.php/dav/files/<utente>"
         />
         <TextField
           label="Email / username"
@@ -924,6 +941,36 @@ export default function SettingsScreen() {
           (menu del gruppo → Condividi via file → Telegram): il documento del gruppo è un file
           pinnato nella chat indicata dalla Chat ID, che dev'essere il gruppo Telegram dove sta il bot.
         </Text>
+      </Card>
+
+      {/* Aggiornamenti dell'app */}
+      <SectionHeader title="Aggiornamenti app" />
+      <Card>
+        <Text style={{ color: t.textMuted, fontSize: font.small, marginBottom: spacing.sm }}>
+          L'app controlla da sola, a ogni avvio, se c'è una versione nuova e la propone nella Home. Le fonti: il manifesto qui sotto
+          (es. sul tuo NAS) e poi le Releases di GitHub.
+        </Text>
+        <TextField
+          label="Manifesto aggiornamenti (facoltativo)"
+          value={updateUrl}
+          onChangeText={setUpdateUrl}
+          placeholder="https://tuonas.synology.me:5006/apps/splitfree/latest.json"
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+          hint="Vuoto = solo GitHub. Il file JSON contiene version e apk_url."
+        />
+        <Button title={`Controlla aggiornamenti (hai la ${version})`} icon="refresh" variant="secondary" onPress={() => void onCheckUpdate()} loading={updateBusy} />
+        {updateResult.checked ? (
+          updateResult.info ? (
+            <View style={{ marginTop: spacing.sm, gap: spacing.sm }}>
+              <Text style={{ color: t.text, fontWeight: "700" }}>Disponibile la versione {updateResult.info.version}</Text>
+              <Button title="Scarica e installa" icon="download-outline" onPress={() => openUpdate(updateResult.info!)} />
+            </View>
+          ) : (
+            <Text style={{ color: t.textMuted, marginTop: spacing.sm }}>Hai già l'ultima versione (o il server non risponde).</Text>
+          )
+        ) : null}
       </Card>
 
       {/* 5. Informazioni */}

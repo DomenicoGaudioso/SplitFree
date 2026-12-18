@@ -36,6 +36,21 @@ Le versioni pronte sono nella pagina **[Releases](https://github.com/DomenicoGau
 
 Ogni tag `v*` pubblicato sul repo fa partire la build e crea la release con i file allegati.
 
+### Aggiornamenti automatici
+
+A ogni avvio l'app controlla se esiste una versione più nuova e la propone nella Home (**Aggiorna** → si scarica l'APK → aprilo per installarlo; i dati restano). Lo stesso avviso compare a chiunque usi l'app, quindi anche a chi condivide i gruppi con te. Le fonti, in ordine:
+
+1. un **manifesto sul NAS** (facoltativo): Impostazioni → Aggiornamenti app, oppure per tutti in fase di build con la variabile di repository `UPDATE_MANIFEST_URL`;
+2. l'ultima **release GitHub** del repository.
+
+Ogni release contiene anche `latest.json`: per servire gli aggiornamenti dal NAS basta copiarlo nella stessa cartella dell'APK.
+
+```json
+{ "version": "0.7.0", "apk_url": "SplitFree-v0.7.0-android.apk", "notes": "…" }
+```
+
+Gli APK sono firmati sempre con la stessa chiave, quindi l'aggiornamento si installa sopra la versione precedente senza disinstallare.
+
 ## Stack
 
 | Livello | Scelta |
@@ -69,6 +84,16 @@ La via più semplice: **nessuna registrazione sviluppatore**, bastano username e
 - **App-password consigliata**: pCloud, Koofr e Nextcloud permettono di generare password dedicate per singola app. Usane una invece della password principale: le credenziali WebDAV finiscono nei link di invito dei gruppi condivisi.
 - Il file `splitfree_data.json` vive nella cartella **`/SplitFree`** del server, creata automaticamente al primo collegamento.
 - Si gestisce tutto da **Impostazioni → Cloud WebDAV**: verifica della connessione, cambio credenziali, disconnessione.
+
+### NAS di casa (Synology, QNAP…)
+
+Il NAS è un server WebDAV come gli altri: dati personali e gruppi condivisi stanno in file JSON sul tuo NAS, e chi condivide un gruppo con te legge e scrive lo stesso file.
+
+1. **Attiva WebDAV sul NAS**: Synology → Centro pacchetti → *WebDAV Server*, abilita **HTTPS (porta 5006)**; QNAP → Pannello di controllo → Web Server → WebDAV (HTTPS 8081).
+2. **HTTPS obbligatorio**: Android blocca `http://` in chiaro. Usa il DDNS gratuito del NAS (`<nome>.synology.me`, `<nome>.myqnapcloud.com`) con certificato Let's Encrypt.
+3. **Raggiungibile da fuori casa**: per chi condivide con te serve l'inoltro della porta 5006 sul router (QuickConnect non supporta WebDAV), oppure una VPN tipo Tailscale installata da tutti.
+4. **Utente dedicato**: crea sul NAS un utente `splitfree` con accesso alla sola cartella che usi. Le credenziali viaggiano nei link d'invito dei gruppi condivisi.
+5. In SplitFree tocca il preset **NAS Synology** / **NAS QNAP** e sostituisci `<tuo-nas>`; l'URL deve includere la cartella condivisa (es. `https://casa.synology.me:5006/home`), dentro cui l'app crea `/SplitFree`.
 
 ### Google Drive / OneDrive (opzioni avanzate)
 

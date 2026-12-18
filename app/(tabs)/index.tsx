@@ -17,6 +17,7 @@ import {
   Screen,
   SectionHeader,
   Tag,
+  UpdateBanner,
 } from "@/ui/components";
 import { font, spacing, useTheme, withAlpha } from "@/ui/theme";
 
@@ -74,6 +75,8 @@ export default function HomeScreen() {
         </View>
         <Avatar person={self} size={44} />
       </View>
+
+      <UpdateBanner />
 
       <Card tone="primary" style={{ marginTop: spacing.lg }}>
         <Text style={{ color: withAlpha("#FFFFFF", 0.75), fontWeight: "700", fontSize: font.small, textTransform: "uppercase", letterSpacing: 0.8 }}>

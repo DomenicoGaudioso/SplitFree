@@ -604,7 +604,7 @@ export default function GroupDetailScreen() {
         title="Condividi via file"
         items={[
           { value: "telegram", label: "Telegram (consigliato)", subtitle: "Wizard guidato: il file vive in un gruppo Telegram dedicato, nessuna registrazione", leading: <Ionicons name="paper-plane-outline" size={22} color={t.primary} /> },
-          { value: "webdav", label: "WebDAV", subtitle: "File sul tuo server (pCloud, Koofr, Nextcloud)", leading: <Ionicons name="server-outline" size={22} color={t.text} /> },
+          { value: "webdav", label: "WebDAV", subtitle: "File sul tuo NAS o server (Synology, QNAP, pCloud, Nextcloud)", leading: <Ionicons name="server-outline" size={22} color={t.text} /> },
           { value: "gdrive", label: "Google Drive", subtitle: "Solo tu (amministratore) puoi modificare il file", leading: <Ionicons name="logo-google" size={22} color={t.text} /> },
           { value: "onedrive", label: "OneDrive", subtitle: "Permette a tutti di modificare", leading: <Ionicons name="logo-microsoft" size={22} color={t.text} /> },
         ]}

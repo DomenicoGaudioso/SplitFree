@@ -247,6 +247,11 @@ export type Settings = {
   onboardingSkipped?: boolean;
   /** Notifiche Telegram inviate quando si aggiunge una spesa o un rimborso. */
   telegram?: TelegramSettings;
+  /**
+   * Manifesto JSON degli aggiornamenti (es. sul NAS di casa). Vuoto = solo
+   * GitHub Releases. Vedi src/update/updateCheck.ts.
+   */
+  updateManifestUrl?: string;
 };
 
 export const DATA_VERSION = 1;

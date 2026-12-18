@@ -22,3 +22,4 @@ export * from "./Overlay";
 export * from "./CloudSignIn";
 export * from "./CloudProjectCard";
 export * from "./EmailAuthModal";
+export * from "./UpdateBanner";

@@ -40,9 +40,14 @@ jobs:
       - uses: android-actions/setup-android@v3
       - run: npm ci
       - name: Genera progetto nativo
+        env:
+          # Manifesto aggiornamenti sul NAS (facoltativo): variabile di repo UPDATE_MANIFEST_URL
+          EXPO_PUBLIC_UPDATE_MANIFEST_URL: ${{ vars.UPDATE_MANIFEST_URL }}
         run: npx expo prebuild --platform android --no-install
       - name: Compila APK (firma debug, installabile)
         working-directory: android
+        env:
+          EXPO_PUBLIC_UPDATE_MANIFEST_URL: ${{ vars.UPDATE_MANIFEST_URL }}
         run: ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
@@ -61,6 +66,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run export:web
+        env:
+          EXPO_PUBLIC_UPDATE_MANIFEST_URL: ${{ vars.UPDATE_MANIFEST_URL }}
       - run: npm ci
         working-directory: desktop
       - run: npm run build
@@ -89,6 +96,16 @@ jobs:
           cp artifacts/SplitFree-android-apk/*.apk "out/SplitFree-${VER}-android.apk"
           for f in artifacts/SplitFree-macos/*.dmg; do cp "$f" "out/SplitFree-${VER}-macos.dmg"; done
           for f in artifacts/SplitFree-macos/*.zip; do cp "$f" "out/SplitFree-${VER}-macos.zip"; done
+          # Manifesto per il controllo aggiornamenti (da copiare anche sul NAS)
+          cat > out/latest.json <<JSON
+          {
+            "version": "${VER#v}",
+            "apk_url": "SplitFree-${VER}-android.apk",
+            "desktop_url": "SplitFree-${VER}-macos.dmg",
+            "page_url": "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${VER}",
+            "notes": "SplitFree ${VER}"
+          }
+          JSON
           ls -la out
       - name: Pubblica la release
         env:
